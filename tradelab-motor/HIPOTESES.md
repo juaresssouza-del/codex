@@ -740,3 +740,5 @@ contadas do fechamento anterior; box formado pelo último negócio. Conferida s�
 artificiais. Continuam pendentes: a âncora, o horário do box no Profit, `2MV_PADRAO`/
 `2MV_MEDIA` (sem o primeiro, não há box branco e não há entradas), o tipo das médias, o MACD,
 a VWAP e as saídas. Nenhum resultado financeiro.
+
+**Adendo de Juares em 04/12/2026 — hipótese 60.** Stop loss fixo de 100 pontos desde o preço efetivo de entrada no WIN. Na compra, disparar ao atingir ou atravessar entrada − 100; na venda, entrada + 100. Monitorar negócio a negócio desde a entrada e proteger toda a quantidade ainda aberta, inclusive após parcial, sem aguardar fechamento de box. Contabilizar o preço efetivo de saída e os custos.
