@@ -726,7 +726,7 @@ fixa o que já é possível fixar antes de ver qualquer dado.
   por vez, sem aumentar a posição; sinais opostos simultâneos ficam de fora; coincidentes
   contam uma entrada; prioridade força > aceleração > Renko; sinais bloqueados registrados.
 - **Fora da v1, por não terem regra numérica:** média 50, região 000, média de preço 200,
-  e "evitar lateralização" enquanto não houver definição mensurável.
+  conforme as regras de saída registradas. O filtro de tendência é obrigatório: compra somente em alta, venda somente em baixa, sem entrada em lateralização ou quando o regime for indeterminado. Falta fixar o critério objetivo antes da medição financeira.
 - **Bloqueios:** dados de negócios (ticks) por vencimento e as fórmulas do Profit (box 15R,
   cores `2MV_PADRAO`/`2MV_MEDIA`, MACD, VWAP com bandas). Com só M5, o Renko fica
   indeterminado dentro do candle. Qualquer versão sobre M5 recebe o rótulo `renko_m5_aprox`
