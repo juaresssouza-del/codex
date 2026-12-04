@@ -130,3 +130,20 @@ de abertura do box; a diferença no histórico carregado.
 
 Resultado financeiro: **pendente**. Só depois de confirmar a correspondência com o Profit e
 de congelar as saídas.
+
+## 8. Reenvio do M5 (04/12/2026)
+
+O Juares reenviou os dois arquivos pelo chat. Ficam em `dados/B3/`, fora do Git. `conferir-b3`
+passou nos dois, com as pausas conferidas e a reserva excluída:
+
+| | Linhas | Candles de desenvolvimento (até 06/2026) | SHA-256 |
+|---|---:|---:|---|
+| WIN$N M5 | 138.756 | 128.402 | `651f10d4…3cb44f6` |
+| WDO$N M5 | 140.008 | 129.566 | `5b8167f4…1222a26` |
+
+O número de linhas é igual ao da exportação de 10/11/2026 (`b3/DADOS.md`): 10/11/2021 a
+10/11/2026.
+
+Os controles (força e aceleração) **não foram rodados de novo**. O protocolo exige os
+**mesmos pregões** do Renko, e esse período depende de até onde existe histórico de ticks.
+Rodar agora os 4,5 anos daria uma comparação com outra amostra.
