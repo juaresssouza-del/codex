@@ -705,3 +705,31 @@ Leitura:
   histórico do WDO: repetir positivo em variações da mesma amostra não é confirmação
   independente.
 - 59 hipóteses no projeto; nenhuma aprovada. Reserva intocada.
+
+## Rodada 12 — 04/12/2026 — Renko 15R + MACD no WIN (registro preliminar, bloqueado)
+
+Protocolo do Juares em `b3/TESTE_MULTIESTRATEGIA_WIN.md`. Conferência em
+`b3/CONFERENCIA_RENKO_WIN.md`. **Nada foi executado.** Este registro reserva o número e
+fixa o que já é possível fixar antes de ver qualquer dado.
+
+- **Hipótese 60:** o setup Renko 15R com MACD (box branco, dois boxes completos, médias 21 e
+  89 a favor, histograma acima de zero e da sua média de 9) tem expectativa positiva no WIN
+  depois dos custos, isolado. Também acrescenta resultado ao conjunto força + aceleração sem
+  aumentar a exposição.
+- **Exploratória por declaração:** a janela de desenvolvimento (11/2021–06/2026) é o mesmo
+  histórico de 59 hipóteses. Um resultado positivo não aprova nada; só indica o que
+  acompanhar no simulador com dados de 11/11/2026 em diante. Reserva (07/2026–10/11/2026)
+  intocada; `criterios.toml` sem mudança.
+- **Controles:** força 5 min (N 20, k 3, corpo 60%, stop 0,5%) e aceleração 15 min (N 40,
+  R² 0,5, stop 2%), com os parâmetros congelados do robô e sem escolher pela grade. Ordem de
+  medição: cada um isolado → força + aceleração → força + aceleração + Renko. Um contrato
+  por vez, sem aumentar a posição; sinais opostos simultâneos ficam de fora; coincidentes
+  contam uma entrada; prioridade força > aceleração > Renko; sinais bloqueados registrados.
+- **Fora da v1, por não terem regra numérica:** média 50, região 000, média de preço 200,
+  e "evitar lateralização" enquanto não houver definição mensurável.
+- **Bloqueios:** dados de negócios (ticks) por vencimento e as fórmulas do Profit (box 15R,
+  cores `2MV_PADRAO`/`2MV_MEDIA`, MACD, VWAP com bandas). Com só M5, o Renko fica
+  indeterminado dentro do candle. Qualquer versão sobre M5 recebe o rótulo `renko_m5_aprox`
+  e não conta como teste da hipótese.
+- As regras finais (v1) serão registradas aqui, num adendo datado, **antes** da primeira
+  medição.
