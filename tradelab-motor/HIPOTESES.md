@@ -733,3 +733,10 @@ fixa o que já é possível fixar antes de ver qualquer dado.
   e não conta como teste da hipótese.
 - As regras finais (v1) serão registradas aqui, num adendo datado, **antes** da primeira
   medição.
+
+**Adendo 04/12/2026 (antes de qualquer dado real):** mecânica do 15R informada pelo Juares a
+partir do Profit e implementada em `motor/renko.py`: corpo 70, continuação 75 e reversão 145,
+contadas do fechamento anterior; box formado pelo último negócio. Conferida só com preços
+artificiais. Continuam pendentes: a âncora, o horário do box no Profit, `2MV_PADRAO`/
+`2MV_MEDIA` (sem o primeiro, não há box branco e não há entradas), o tipo das médias, o MACD,
+a VWAP e as saídas. Nenhum resultado financeiro.

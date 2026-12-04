@@ -288,6 +288,33 @@ def cmd_conferir_b3(a):
     print("Dados passaram nas verificações disponíveis; isso não aprova uma estratégia.")
 
 
+def cmd_renko_b3(a):
+    from . import renko
+    t = renko.ler_ticks_mt5(Path(a.ticks))
+    b, r = renko.conferir_pregao(t, alerta=a.alerta, ancora=a.ancora)
+    pasta = Path(a.saida)
+    pasta.mkdir(parents=True, exist_ok=True)
+    destino = pasta / f"renko-{t['tempo'].iloc[0]:%Y%m%d}.csv"
+    b.to_csv(destino, sep=";", index=False)
+    print(f"{len(t)} negócios, {len(b)} boxes (corpo 70, continuação 75, reversão 145). Boxes: {destino}")
+    print("Âncora: " + ("primeiro negócio do arquivo" if a.ancora is None else str(a.ancora))
+          + " (PENDENTE confirmar a do Profit).")
+    if r is None:
+        return
+    if "erro" in r and "i_alerta" not in r:
+        print(r["erro"])
+        return
+    i = r["i_alerta"]
+    print(b.iloc[max(0, i - 2): i + 4].to_string())
+    if "erro" in r:
+        print(r["erro"])
+        return
+    print(f"Box de alerta (#{i}) completado em {r['tempo_alerta']}")
+    print(f"2º box depois dele completado em {r['tempo_confirmacao']}")
+    print(f"Primeiro negócio para entrar: {r['tempo_entrada']} a {r['preco_entrada']:.0f}")
+    print("Sem cores (2MV_PADRAO/2MV_MEDIA) e sem resultado financeiro: só conferência de tempo.")
+
+
 def cmd_diario_b3(a):
     rel = diario.analisar(Path(a.arquivo), criterios=Path(a.criterios))
     pasta = Path(a.saida)
@@ -375,6 +402,13 @@ def main(argv=None):
     p.add_argument("--pausas-conferidas", type=Path, help="TOML das pausas investigadas")
     p.add_argument("--saida", default=str(RAIZ / "resultados" / "adaptativo"))
     p.set_defaults(f=adaptativo.executar_comando)
+
+    p = sub.add_parser("renko-b3", help="Renko 15R de um pregão de ticks do MT5; conferência com o Profit")
+    p.add_argument("--ticks", required=True, help="ticks exportados do MT5 (um pregão, fora da reserva)")
+    p.add_argument("--alerta", help="horário do box branco visto no Profit, HH:MM:SS")
+    p.add_argument("--ancora", type=float, help="preço inicial do Renko, se o do Profit for conhecido")
+    p.add_argument("--saida", default=str(RAIZ / "resultados" / "renko"))
+    p.set_defaults(f=cmd_renko_b3)
 
     p = sub.add_parser("diario-b3", help="CSV normalizado do simulador → JSON e relatório HTML")
     p.add_argument("--arquivo", required=True, help="CSV separado por ;, no modelo b3/diario-modelo.csv")

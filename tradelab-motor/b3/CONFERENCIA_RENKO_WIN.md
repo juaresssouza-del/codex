@@ -33,7 +33,7 @@ dos boxes, o momento do box branco, o fechamento do 2º box e o preço de entrad
 
 | Regra | Situação | O que falta |
 |---|---|---|
-| Tamanho do box "15R" | **PENDENTE** | O que "R" significa no Profit (tick ou ponto); box em pontos; reversão (1 ou 2 boxes); se o box fecha pela máxima e pela mínima ou só pelo último preço |
+| Tamanho do box "15R" | **Informado pelo Juares em 04/12/2026; implementado em `motor/renko.py`** | Corpo 70, continuação 75 e reversão 145, contadas do fechamento anterior. Box só pelo último negócio. Ainda PENDENTE: a âncora do primeiro box e se o horário que o Profit mostra é o de abertura ou o de fechamento do box |
 | Paridade dos boxes com o Profit | **PENDENTE** | 3 a 5 pregões datados com print do gráfico Renko, para conferir box a box |
 | Cor branca (alerta) | **PENDENTE** | A fórmula da coloração `2MV_PADRAO`. É regra do Profit; sem o código ou a definição escrita, não dá para reproduzir |
 | Cor das médias (verde/vermelha) | **PENDENTE** | Fórmula de `2MV_PADRAO` (média 21 e histograma) e de `2MV_MEDIA` (média 89) |
@@ -85,8 +85,48 @@ Itens para o Juares obter no Profit e no MT5:
 3. Prints das configurações do MACD, das médias 21/89 e da VWAP com bandas.
 4. De 3 a 5 exemplos datados (data e hora) de box branco seguido de entrada, de preferência
    anteriores a 07/2026 ou posteriores a 11/11/2026.
-5. MT5: Ctrl+U → WINZ26 → aba Ticks → pedir um dia de junho de 2026 e um de 2022. Dizer o
-   que aparece. Isso mostra se o MT5 da XP tem histórico de ticks.
+5. MT5: Ctrl+U → aba Ticks → **WINM26 em 10/06/2026** e **WINM22 em 10/06/2022** (exemplos
+   corrigidos pelo Juares). Dizer o que aparece. Isso mostra se o MT5 da XP guarda histórico
+   de ticks e de contratos vencidos.
 6. Reenviar `WIN_N_M5.csv` (os controles dependem dele).
 
 Até lá: nenhuma linha de P&L.
+
+## 7. Construtor do Renko (04/12/2026)
+
+`motor/renko.py`, conferido em `tests/test_renko.py` só com preços artificiais (âncora 100.000):
+
+| Caso | Preços | Box esperado e obtido |
+|---|---|---|
+| Corpo 70 | 100.000 → 100.074 → 100.075 | 74 não forma box; 75 forma alta de 100.005 a 100.075 |
+| Continuação 75 | fechamento 100.075 → 100.149 → 100.150 | 149 não forma; 150 forma alta de 100.080 a 100.150 |
+| Reversão 145 | fechamento 100.150 → 100.006 → 100.005 | 006 não forma; 005 forma baixa de 100.075 a 100.005 (1 tick abaixo da abertura anterior) |
+
+Também testados: a simetria entre alta e baixa; um salto num único negócio, que gera vários
+boxes com o mesmo horário; a ausência de dado futuro (um prefixo dos negócios gera um prefixo
+dos boxes); a entrada no negócio seguinte ao que fecha o 2º box depois do alerta; a leitura
+dos ticks do MT5, que descarta as linhas só de cotação; e a recusa de arquivo com dias da
+reserva.
+
+**Comando para a primeira conferência real** (um pregão, fora da reserva):
+
+```
+python -m motor renko-b3 --ticks dados/B3/ticks/WINM26_20260610.csv --alerta HH:MM:SS
+```
+
+Mostra o box de alerta (o último completado até o horário informado), o horário do 2º box
+completo depois dele e o primeiro negócio em que seria possível entrar. Compare com o print
+do Profit. Se não bater, as causas prováveis, em ordem: a âncora; o horário do Profit ser o
+de abertura do box; a diferença no histórico carregado.
+
+**Sinais que ficam impossíveis sem as fórmulas:**
+- Sem `2MV_PADRAO`: **o box branco**, que é o gatilho de toda entrada. Sem ele, **nenhuma
+  operação pode ser gerada**. Também ficam impossíveis a cor verde/vermelha da média 21 e a
+  cor do histograma.
+- Sem `2MV_MEDIA`: a cor verde/vermelha da média 89.
+- Reproduzíveis sem as fórmulas, mas ainda pendentes de confirmação: preço acima/abaixo das
+  médias 21 e 89 (falta o tipo de média), histograma acima de zero e da sua média de 9 (falta
+  a ordem 55/26/9 e a definição da média de 9) e o stop na média 89 (falta o tipo de média).
+
+Resultado financeiro: **pendente**. Só depois de confirmar a correspondência com o Profit e
+de congelar as saídas.
