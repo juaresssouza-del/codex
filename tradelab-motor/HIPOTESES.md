@@ -765,3 +765,5 @@ a VWAP e as saídas. Nenhum resultado financeiro.
 - Ainda bloqueiam a medição: os ticks, o exemplo datado do Profit, `2MV_PADRAO` (box branco),
   o MACD e a regra de saída além do stop (alvo VWAP, saídas pelo MACD, parcial com 2
   contratos).
+
+**Adendo de Juares — saída com dois contratos.** Gestão com dois contratos pelo histograma do MACD: na compra, o primeiro cruzamento para baixo da média de 9 (linha amarela) encerra um contrato. O cruzamento para baixo da referência 25 encerra todo o saldo. Na venda, aplicar os cruzamentos inversos, para cima. Incluir as referências 25 e 50 no painel do MACD; a 50 serve para acompanhamento. Conferir no Profit se os traços horizontais de 25 e 50 representam níveis fixos do indicador ou médias móveis calculadas, pois as duas implementações geram sinais diferentes. VWAP Bands, final 000 e média de preço 200 são referências de contexto nesta descrição. O stop de proteção de 100 pontos aplica-se à quantidade ainda aberta.
