@@ -742,3 +742,26 @@ artificiais. Continuam pendentes: a âncora, o horário do box no Profit, `2MV_P
 a VWAP e as saídas. Nenhum resultado financeiro.
 
 **Adendo de Juares em 04/12/2026 — hipótese 60.** Stop loss fixo de 100 pontos desde o preço efetivo de entrada no WIN. Na compra, disparar ao atingir ou atravessar entrada − 100; na venda, entrada + 100. Monitorar negócio a negócio desde a entrada e proteger toda a quantidade ainda aberta, inclusive após parcial, sem aguardar fechamento de box. Contabilizar o preço efetivo de saída e os custos.
+
+**Adendo 05/12/2026 — escolhas de modelagem fixadas antes de qualquer medição** (código em
+`motor/hipotese60.py`, testes em `tests/test_hipotese60.py`, só com preços artificiais):
+- Topos e fundos no próprio Renko 15R, período 2: a máxima (mínima) do box é estritamente
+  maior (menor) que a dos 2 boxes anteriores e dos 2 posteriores. O pivô só vale a partir do
+  box i + 2. A máxima e a mínima do box são a maior e a menor entre abertura e fechamento.
+- Tendência: os dois últimos topos e os dois últimos fundos confirmados, por desigualdade
+  estrita. Alta só se os dois subirem, baixa só se os dois caírem; o resto bloqueia.
+- Variante com médias: exponenciais 21 e 89 sobre os fechamentos dos boxes, semeadas pela
+  média simples (semente do Profit PENDENTE). Compra exige fechamento > 21 > 89 e as duas
+  acima do valor no box anterior. A venda é o inverso. Empate ou falta de histórico bloqueia.
+- Stop: 100 pontos desde o preço do negócio de entrada, conferido negócio a negócio; sai no
+  preço do negócio que tocou ou atravessou o nível. Zeragem no primeiro negócio a partir das
+  18h00.
+- Custos: R$ 1,35 por contrato e lado e 1 tick de slippage por lado, aplicados uma vez no
+  resultado. Empate = 0 ponto bruto.
+- Conjunto: cada estratégia é simulada sozinha e as operações são combinadas numa posição
+  por vez. "Simultâneo" = entradas na mesma janela de 5 min. Lados opostos ficam todos de
+  fora; no mesmo lado, vale a prioridade força > aceleração > Renko. Entrada com posição
+  aberta é bloqueada; entrar no instante da saída é permitido.
+- Ainda bloqueiam a medição: os ticks, o exemplo datado do Profit, `2MV_PADRAO` (box branco),
+  o MACD e a regra de saída além do stop (alvo VWAP, saídas pelo MACD, parcial com 2
+  contratos).

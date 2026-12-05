@@ -147,3 +147,31 @@ O número de linhas é igual ao da exportação de 10/11/2026 (`b3/DADOS.md`): 1
 Os controles (força e aceleração) **não foram rodados de novo**. O protocolo exige os
 **mesmos pregões** do Renko, e esse período depende de até onde existe histórico de ticks.
 Rodar agora os 4,5 anos daria uma comparação com outra amostra.
+
+## 9. Execução pedida em 05/12/2026 (stop 100 e filtro de tendência)
+
+| Etapa | Situação |
+|---|---|
+| 1. Testes técnicos com preços artificiais | **Feita.** `tests/test_renko.py` (20) + `tests/test_hipotese60.py` (21): construtor, tendência por pivôs causais, médias, stop negócio a negócio (toque, salto, sem esperar o box, zeragem), custos nas duas pontas, conflitos do conjunto e métricas. Suíte: 241 passaram e 4 foram pulados |
+| 2. Pregão real × Profit | **Não feita.** Não há arquivo de ticks nem print datado do Profit |
+| 3. Medição financeira | **Bloqueada** (abaixo) |
+
+O que impede a medição financeira, item por item:
+1. **Ticks do WIN:** nenhum arquivo. Sem eles não há boxes reais nem stop negócio a negócio.
+2. **Box branco:** a fórmula `2MV_PADRAO` não chegou. Sem alerta, o Renko não gera nenhuma
+   entrada, com ou sem o filtro de médias.
+3. **Cores das médias e do histograma** (`2MV_PADRAO`, `2MV_MEDIA`): exigidas pelo setup
+   além do filtro estrutural. O protocolo proíbe inferir a cor pela inclinação.
+4. **MACD:** a ordem 55/26/9 e a "média de 9 do histograma" não foram confirmadas.
+5. **Saída além do stop:** o alvo na banda VWAP não tem âncora, desvio nem distância
+   definidos. A saída pelo MACD é opcional ("permite"). Sem isso, a única saída seria o stop
+   ou a zeragem, o que seria outra estratégia.
+6. **Dois contratos:** a distância da parcial e a condução do saldo não estão definidas.
+
+Alerta de risco, medido só no M5 de desenvolvimento (11/2021–06/2026): a amplitude mediana
+do candle de 5 min do WIN é de 150 pontos, e 78% dos candles passam de 100 pontos (92% em
+2026, com mediana de 230). Um stop de 100 pontos fica dentro do ruído de um único candle de
+5 min. A rodada 11 mostrou o que acontece nesse caso: stops dentro do ruído levaram a força
+a perder até antes dos custos. O stop e o box são fixos em pontos, enquanto o WIN foi de
+~111 mil (2022) para ~183 mil (2026). O mesmo stop vale 0,09% do preço em 2022 e 0,055% em
+2026.
