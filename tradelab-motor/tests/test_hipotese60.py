@@ -217,3 +217,83 @@ def test_metricas_ganhos_perdas_empates_e_pior_queda():
     assert m["liquido"] == pytest.approx(15.0)
     assert m["fator_lucro"] == pytest.approx(30 / 15)
     assert m["pior_queda"] == pytest.approx(12.0)   # de +10 para −2
+
+
+# --- MACD e saídas do Renko (1 e 2 contratos) --------------------------------------------
+
+def test_histograma_macd_e_media_de_9():
+    x = np.linspace(100, 200, 120)
+    hist, m9 = h.macd_histograma(x, rapida=26, lenta=55, sinal=9, media_hist=9)
+    assert np.isnan(hist[:55 + 9 - 3]).all() and not np.isnan(hist[-1])
+    assert np.isnan(m9[: np.flatnonzero(~np.isnan(hist))[0] + 8]).all()
+    assert np.allclose(h.macd_histograma(x[:90])[0], hist[:90], equal_nan=True)  # sem futuro
+
+
+def test_confirmacao_macd_compra_e_venda():
+    hist = np.array([np.nan, -5, 2, 6, 8])
+    m9 = np.array([np.nan, 0, 3, 4, 9])
+    # alerta no box 1; avaliação no box 3: cruzou para cima da média no box 3 e está > 0
+    assert h.confirma_macd(hist, m9, i_alerta=1, lado=1)
+    assert not h.confirma_macd(hist, m9, i_alerta=2, lado=1)       # box 4: abaixo da média
+    assert h.confirma_macd(-hist, -m9, i_alerta=1, lado=-1)
+    assert not h.confirma_macd(hist, m9, i_alerta=1, lado=-1)
+
+
+def _cenario(hist, m9, ticks_por_box=2, lado=1, contratos=1, precos=None, inicio="10:00:00"):
+    """Um box completado a cada `ticks_por_box` negócios; entrada no negócio 0."""
+    n = len(hist) * ticks_por_box + 1
+    precos = np.full(n, A) if precos is None else np.asarray(precos, dtype=float)
+    tempos = np.asarray(pd.Timestamp(f"2026-06-10 {inicio}") + pd.to_timedelta(np.arange(n), unit="s"))
+    tick_box = np.arange(1, len(hist) + 1) * ticks_por_box - 1
+    return h.gerenciar_renko(tempos, precos, i_entrada=0, lado=lado, contratos=contratos,
+                             tick_box=tick_box, hist=np.asarray(hist, float), m9=np.asarray(m9, float))
+
+
+def test_um_contrato_sai_so_ao_perder_25():
+    hist = [30, 28, 26, 25, 24]       # toca 25 (não é passagem) e só depois perde
+    m9 = [10, 29, 27, 26, 30]         # cruza a média 9 para baixo no box 1: ignorado com 1
+    s = _cenario(hist, m9)
+    assert [(x["motivo"], x["quantidade"]) for x in s] == [("nível 25", 1)]
+    assert s[0]["i_saida"] == (4 + 1) * 2 - 1 + 1   # negócio seguinte ao box 4
+
+
+def test_dois_contratos_parcial_na_media_9_e_saldo_no_25():
+    hist = [30, 28, 26, 24]
+    m9 = [10, 29, 20, 20]
+    s = _cenario(hist, m9, contratos=2)
+    assert [(x["motivo"], x["quantidade"]) for x in s] == [("média 9", 1), ("nível 25", 1)]
+
+
+def test_parcial_so_uma_vez():
+    hist = [30, 28, 31, 29, 24]
+    m9 = [10, 29, 30, 30, 20]         # cruza para baixo duas vezes
+    s = _cenario(hist, m9, contratos=2)
+    assert [x["motivo"] for x in s] == ["média 9", "nível 25"]
+
+
+def test_media_9_e_25_no_mesmo_box_zera_so_o_aberto():
+    s = _cenario([30, 24], [10, 26], contratos=2)
+    assert [(x["motivo"], x["quantidade"]) for x in s] == [("nível 25", 2)]
+
+
+def test_venda_espelhada():
+    s = _cenario([-30, -28, -24], [-10, -29, -20], lado=-1, contratos=2)
+    assert [(x["motivo"], x["quantidade"]) for x in s] == [("média 9", 1), ("nível 25", 1)]
+
+
+def test_stop_protege_o_saldo_depois_da_parcial():
+    precos = [A, A, A, A, A + 20, A - 100, A]
+    s = _cenario([30, 28, 27], [10, 29, 28], contratos=2, precos=precos)
+    assert [(x["motivo"], x["quantidade"], x["preco_saida"]) for x in s] == \
+        [("média 9", 1, A + 20), ("stop", 1, A - 100)]
+
+
+def test_stop_antes_de_qualquer_box():
+    precos = [A, A - 130, A, A, A]
+    s = _cenario([30, 20], [10, 26], contratos=2, precos=precos)
+    assert [(x["motivo"], x["quantidade"], x["preco_saida"]) for x in s] == [("stop", 2, A - 130)]
+
+
+def test_zeragem_de_horario_com_saldo():
+    s = _cenario([30, 29], [10, 9], contratos=2, inicio="17:59:57")
+    assert [(x["motivo"], x["quantidade"]) for x in s] == [("zeragem 18h00", 2)]

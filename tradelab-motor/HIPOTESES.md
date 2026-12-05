@@ -769,3 +769,28 @@ a VWAP e as saídas. Nenhum resultado financeiro.
 **Adendo de Juares — saída com dois contratos.** Gestão com dois contratos pelo histograma do MACD: na compra, o primeiro cruzamento para baixo da média de 9 (linha amarela) encerra um contrato. O cruzamento para baixo da referência 25 encerra todo o saldo. Na venda, aplicar os cruzamentos inversos, para cima. Incluir as referências 25 e 50 no painel do MACD; a 50 serve para acompanhamento. Conferir no Profit se os traços horizontais de 25 e 50 representam níveis fixos do indicador ou médias móveis calculadas, pois as duas implementações geram sinais diferentes. VWAP Bands, final 000 e média de preço 200 são referências de contexto nesta descrição. O stop de proteção de 100 pontos aplica-se à quantidade ainda aberta.
 
 **Esclarecimento de Juares — níveis fixos e gestão de um ou dois contratos.** No painel do histograma MACD, a linha de 9 é uma média móvel e as linhas +25, −25, +50 e −50 são níveis horizontais fixos. A confirmação de compra é o cruzamento do histograma para cima da média 9, em conjunto com os filtros e a contagem de boxes já definidos; venda no sentido inverso. O nível 50 em módulo é referência visual de força. Com dois contratos, o cruzamento adverso da média 9 realiza um contrato uma única vez; com um contrato, esse cruzamento não dispara parcial. A perda do nível +25 na compra (histograma passa de ≥ +25 para < +25) ou recuperação do −25 na venda (de ≤ −25 para > −25) encerra toda a posição restante, inclusive quando se iniciou com um contrato. Um toque exato no 25 não constitui passagem. Se ambos os sinais de saída coincidirem, zerar somente a quantidade aberta. O stop de proteção segue fixo a 100 pontos da entrada.
+
+**Adendo 05/12/2026 (Claude) — saídas implementadas e controles medidos.**
+- Escolhas de modelagem das novas saídas, fixadas antes de qualquer medição do Renko
+  (`gerenciar_renko`, `confirma_macd`, `macd_histograma` em `motor/hipotese60.py`):
+  - histograma = MACD(26, 55) − sinal 9, sobre os fechamentos dos boxes; média 9 do histograma
+    simples (ordem 55/26/9, tipo da média e escala: PENDENTES no Profit);
+  - entrada: no 2º box depois do alerta, histograma > 0 e acima da média 9, com o
+    cruzamento para cima ocorrido no 1º ou no 2º box depois do alerta (instante: PENDENTE);
+  - saídas avaliadas em cada box completado a partir da entrada e executadas no negócio
+    seguinte;
+  - "cruzar para baixo" = anterior ≥ e atual <. "Perder +25" = anterior ≥ 25 e atual < 25;
+  - o stop é conferido antes, a cada negócio, sobre toda a quantidade aberta.
+- Controles medidos no M5 real (11/2021–06/2026, 1.156 pregões), parâmetros congelados do
+  robô, 1 contrato, custo de robô XP + 1 tick. Script: `b3/scripts/h60_controles.py`.
+
+| Cenário (1 contrato) | Ops | Ganhos/Perdas/Empates | Acerto | Líquido (R$) | Fator | Pior queda (R$) |
+|---|---:|---|---:|---:|---:|---:|
+| Força 5 min (N 20, k 3, stop 0,5%) | 190 | 81 / 108 / 1 | 42,6% | +1.093 | 1,11 | 2.067 |
+| Aceleração 15 min (N 40, R² 0,5, stop 2%) | 174 | 79 / 94 / 1 | 45,4% | +444 | 1,05 | 863 |
+| Força + aceleração (uma posição por vez) | 350 | 154 / 194 / 2 | 44,0% | +1.996 | 1,11 | 1.600 |
+
+  No conjunto, 12 entradas foram bloqueadas por posição ocupada e 2 por coincidência. Os
+  números são descritivos, dentro da amostra e exploratórios: nenhum passa em
+  `criterios.toml` (fator < 1,30) e não houve comparação com entradas aleatórias.
+- O Renko não foi medido: faltam os ticks, o exemplo do Profit e `2MV_PADRAO`.

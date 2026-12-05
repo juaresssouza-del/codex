@@ -170,3 +170,98 @@ def metricas(ops: pd.DataFrame) -> dict:
         "fator_lucro": float(bruto_g / bruto_p) if bruto_p > 0 else float("inf"),
         "pior_queda": queda,
     }
+
+
+# --- MACD e gestão da posição do Renko ---------------------------------------------------
+
+def _ema_valida(x, n: int) -> np.ndarray:
+    """EMA que começa no primeiro valor não vazio (ignora o aquecimento anterior)."""
+    x = np.asarray(x, dtype=float)
+    out = np.full(len(x), np.nan)
+    ok = np.flatnonzero(~np.isnan(x))
+    if len(ok):
+        out[ok[0]:] = ema(x[ok[0]:], n)
+    return out
+
+
+def _sma_valida(x, n: int) -> np.ndarray:
+    s = pd.Series(np.asarray(x, dtype=float))
+    return s.rolling(n, min_periods=n).mean().to_numpy()
+
+
+def macd_histograma(fech, rapida: int = 26, lenta: int = 55, sinal: int = 9, media_hist: int = 9
+                    ) -> tuple[np.ndarray, np.ndarray]:
+    """Histograma = MACD − sinal, sobre os fechamentos dos boxes; média do histograma =
+    média simples de `media_hist`. PENDENTES no Profit: a ordem 55/26/9 (aqui lenta 55,
+    rápida 26, sinal 9), o tipo da média 9 do histograma e a escala do histograma (os níveis
+    de 25 e 50 dependem dela)."""
+    fech = np.asarray(fech, dtype=float)
+    macd = ema(fech, rapida) - ema(fech, lenta)
+    hist = macd - _ema_valida(macd, sinal)
+    return hist, _sma_valida(hist, media_hist)
+
+
+def confirma_macd(hist, m9, i_alerta: int, lado: int, boxes_depois: int = 2) -> bool:
+    """No box de avaliação (alerta + 2): histograma do lado certo de zero e da média 9, e
+    cruzamento a favor da média 9 ocorrido num dos boxes depois do alerta (alerta + 1 ou +2).
+    PENDENTE: o instante exato do cruzamento exigido pela aula."""
+    j = i_alerta + boxes_depois
+    if j >= len(hist):
+        return False
+    hs, ms = lado * np.asarray(hist, float), lado * np.asarray(m9, float)
+    if not (hs[j] > 0 and hs[j] > ms[j]):
+        return False
+    for k in range(i_alerta + 1, j + 1):
+        if k >= 1 and hs[k - 1] <= ms[k - 1] and hs[k] > ms[k]:
+            return True
+    return False
+
+
+def gerenciar_renko(tempos, precos, i_entrada: int, lado: int, contratos: int, tick_box, hist, m9,
+                    stop: float = STOP_PONTOS, nivel: float = 25.0, zeragem_min: int = ZERAGEM_MIN
+                    ) -> list[dict]:
+    """Saídas de uma posição do Renko. Stop de 100 pontos negócio a negócio sobre toda a
+    quantidade aberta. Nos boxes completados a partir da entrada: com 2 contratos, o primeiro
+    cruzamento adverso do histograma com a média 9 realiza 1 contrato (uma vez só); a passagem
+    pelo nível 25 (de ≥ 25 para < 25 na compra; de ≤ −25 para > −25 na venda) zera o saldo,
+    com 1 ou 2 contratos. Tocar 25 não é passagem. Se os dois coincidirem, zera só o aberto.
+    Saídas por box executam no negócio seguinte ao que completou o box."""
+    tempos = pd.DatetimeIndex(tempos)
+    minutos = tempos.hour * 60 + tempos.minute
+    precos = np.asarray(precos, dtype=float)
+    tick_box = np.asarray(tick_box)
+    hs, ms = lado * np.asarray(hist, float), lado * np.asarray(m9, float)
+    entrada = precos[i_entrada]
+    nivel_stop = entrada - lado * stop
+    aberto, parcial_feita = contratos, False
+    agendado: dict[int, str] = {}  # negócio de execução -> motivo
+    for j in np.flatnonzero(tick_box >= i_entrada):
+        if j == 0 or np.isnan(hs[j - 1]) or np.isnan(hs[j]):
+            continue
+        perde25 = hs[j - 1] >= nivel and hs[j] < nivel
+        cruza9 = not np.isnan(ms[j - 1]) and not np.isnan(ms[j]) and hs[j - 1] >= ms[j - 1] and hs[j] < ms[j]
+        k = int(tick_box[j]) + 1
+        if perde25:
+            agendado[k] = "nível 25"
+        elif cruza9 and contratos == 2 and not parcial_feita and k not in agendado:
+            agendado[k] = "média 9"
+            parcial_feita = True
+    saidas = []
+    for k in range(i_entrada + 1, len(precos)):
+        x = precos[k]
+        if (lado == 1 and x <= nivel_stop) or (lado == -1 and x >= nivel_stop):
+            saidas.append({"i_saida": k, "preco_saida": x, "motivo": "stop", "quantidade": aberto})
+            return saidas
+        if minutos[k] >= zeragem_min:
+            saidas.append({"i_saida": k, "preco_saida": x, "motivo": "zeragem 18h00", "quantidade": aberto})
+            return saidas
+        motivo = agendado.get(k)
+        if motivo == "nível 25":
+            saidas.append({"i_saida": k, "preco_saida": x, "motivo": motivo, "quantidade": aberto})
+            return saidas
+        if motivo == "média 9" and aberto == 2:
+            saidas.append({"i_saida": k, "preco_saida": x, "motivo": motivo, "quantidade": 1})
+            aberto = 1
+    k = len(precos) - 1
+    saidas.append({"i_saida": k, "preco_saida": precos[k], "motivo": "fim dos dados", "quantidade": aberto})
+    return saidas

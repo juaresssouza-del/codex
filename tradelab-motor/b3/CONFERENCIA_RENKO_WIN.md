@@ -175,3 +175,33 @@ do candle de 5 min do WIN é de 150 pontos, e 78% dos candles passam de 100 pont
 a perder até antes dos custos. O stop e o box são fixos em pontos, enquanto o WIN foi de
 ~111 mil (2022) para ~183 mil (2026). O mesmo stop vale 0,09% do preço em 2022 e 0,055% em
 2026.
+
+## 10. Execução pedida em 05/12/2026 (saídas pelo MACD, 1 e 2 contratos)
+
+**Medido no histórico real (M5, 11/2021–06/2026):** só os controles (força, aceleração e
+os dois juntos). Os resultados estão no adendo de 05/12 do `HIPOTESES.md`.
+
+**Conferido só com preços artificiais** (`tests/test_hipotese60.py`, 31 testes):
+- histograma e média 9 sem dado futuro;
+- confirmação de entrada pelo MACD na compra e na venda;
+- 1 contrato: só sai ao perder o 25, e tocar 25 não é passagem;
+- 2 contratos: parcial na média 9, uma única vez, e saldo no 25. Se os dois sinais caem
+  no mesmo box, zera só o que está aberto;
+- venda espelhada;
+- stop protegendo o saldo depois da parcial e stop antes de qualquer box;
+- zeragem às 18h00.
+
+Suíte: 251 passaram e 4 foram pulados.
+
+**Ticks por vencimento disponíveis:** nenhum. Esta sessão não tem acesso ao MT5. A sondagem
+do WINM26 (10/06/2026) e do WINM22 (10/06/2022) depende do Juares.
+
+**O que falta para medir o Renko, em ordem:**
+1. `2MV_PADRAO`: sem o box branco não há nenhuma entrada.
+2. Ticks do WIN por vencimento, de 11/2021 a 06/2026, ou pelo menos de um pregão para a
+   conferência.
+3. Exemplo datado do Profit para conferir o box branco, o 2º box e o preço de entrada.
+4. Cores das médias (`2MV_PADRAO`, `2MV_MEDIA`).
+5. No Profit: a ordem do MACD 55/26/9, o tipo da média 9 do histograma e a escala do
+   histograma. O nível 25 só tem sentido na mesma escala.
+6. O instante de confirmação dos cruzamentos e a regra de rearmar o alerta.
