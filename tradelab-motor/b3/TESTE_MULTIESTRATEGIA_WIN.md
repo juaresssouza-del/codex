@@ -21,3 +21,8 @@ Stop loss fixo de 100 pontos desde o preço efetivo de entrada no WIN. Na compra
 Publicar período, fonte, versão das regras, quantidade de pregões e de operações, ganhos, perdas, empates, acerto, líquido, expectativa, fator de lucro, pior queda e critérios de aprovação. Comparar a diferença diária entre conjunto com e sem Renko, exposição, sinais exclusivos e operações substituídas. Apontar se a melhora veio das entradas ou de assumir mais risco. Validar qualquer pista em simulação prospectiva.
 
 [Vídeo de referência](https://youtu.be/_mN5jTQ4AfE) · [Página TradeLab](https://chatgpt.com/space/page_ab5c5770dd2c8191b3fc7053ca9a43d7)
+
+## Leitura da tendência por topos e fundos
+Em alta, os topos e os fundos relevantes ficam sucessivamente mais altos: procurar apenas compra. Em baixa, ambos ficam sucessivamente mais baixos: procurar apenas venda. Se os topos voltam à mesma região de resistência e os fundos à mesma região de suporte, o preço oscila em faixa: bloquear entradas. Estrutura mista ou insuficiente também bloqueia entradas. Um movimento contrário pode ser uma correção enquanto a estrutura predominante estiver preservada. Conferir o contexto do gráfico maior antes de interpretar o movimento no menor. O filtro autoriza procurar o sinal Renko + MACD; a entrada continua dependendo do box branco e das demais confirmações.
+
+Antes do backtest, registrar como confirmar um topo ou fundo relevante, quantos comparar, a tolerância para níveis semelhantes e os períodos de contexto e execução. Usar apenas pivôs já confirmados no instante do sinal, sem retroagir a confirmação ao candle do extremo. Os três topos e fundos desenhados são exemplos visuais.
